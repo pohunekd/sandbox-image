@@ -50,7 +50,9 @@ export "${settings[@]}"
 if [ "${BOOT_IN_CONTAINER:-}" = 1 ]; then
   options=()
   for name in "${settings[@]}"; do options+=(--env "$name"); done
+  # The process in the container is the caller, plus the group that owns /dev/kvm.
   docker run --rm --device /dev/kvm --network none --cap-drop ALL --security-opt no-new-privileges \
+    --user "$(id -u):$(id -g)" --group-add "$(stat -c %g /dev/kvm)" \
     --volume "$run:/run-dir" "${options[@]}" "$BOOT_CONTAINER_IMAGE" python3 -I /run-dir/run.py /run-dir
 else
   python3 -I "$run/run.py" "$run"
