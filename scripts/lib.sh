@@ -4,8 +4,9 @@ set -euo pipefail
 
 REPO_ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 PINS_FILE=${PINS_FILE:-$REPO_ROOT/config/pins.env}
-# shellcheck source=config/pins.env
-source "$PINS_FILE"
+# shellcheck source=scripts/pins.sh
+source "$REPO_ROOT/scripts/pins.sh"
+load_pins "$PINS_FILE"
 # shellcheck source=config/build.env
 source "$REPO_ROOT/config/build.env"
 

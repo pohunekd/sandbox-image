@@ -25,6 +25,7 @@ ci_config=$DL_DIR/ci.config
 fc_base=https://raw.githubusercontent.com/firecracker-microvm/firecracker/v$FIRECRACKER_VERSION/resources/guest_configs
 sha_var=FIRECRACKER_CONFIG_SHA256_$arch
 fetch "$fc_base/${fc_config##*/}" "${!sha_var}" "$fc_config"
+# shellcheck disable=SC2154 # set by load_pins
 fetch "$fc_base/ci.config" "$FIRECRACKER_CONFIG_SHA256_ci" "$ci_config"
 
 "$REPO_ROOT/scripts/fetch-kernel.sh"

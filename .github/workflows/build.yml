@@ -22,7 +22,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: shellcheck -x scripts/*.sh test/boot/tools.sh
+      - run: shellcheck -x scripts/*.sh test/*.sh test/boot/tools.sh
+      - name: Hostile and unsigned upstream tags are refused
+        run: WORK_DIR="$RUNNER_TEMP/pins-test" test/pins-test.sh
       - run: python3 -I -c 'import ast, sys; [ast.parse(open(p).read(), p) for p in sys.argv[1:]]' test/boot/*.py
 
   build:

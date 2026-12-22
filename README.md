@@ -12,17 +12,29 @@ Pohunek binary is part of the image.
 
 ## Kernel source
 
-The source is the commit named by `KERNEL_COMMIT` and `KERNEL_TAG` in
-[`config/pins.env`](config/pins.env), from
-[amazonlinux/linux](https://github.com/amazonlinux/linux). A release ships the
-`pins.env` it was built with. The source of each Ubuntu package is at
-[snapshot.ubuntu.com](https://snapshot.ubuntu.com), under the source name and version in
-the release's licence list.
+Each release holds the exact source of its kernel as `linux-<version>.tar.zst`. It is the
+commit named by `KERNEL_COMMIT` and `KERNEL_TAG` in [`config/pins.env`](config/pins.env),
+from [amazonlinux/linux](https://github.com/amazonlinux/linux). The source of each Ubuntu
+package is at [snapshot.ubuntu.com](https://snapshot.ubuntu.com), under the source name
+and source version in the release's licence list.
+
+Upstream signs its annotated tags, not its commits. Every build verifies the signature of
+the pinned tag against [`config/kernel/signing-key.asc`](config/kernel/signing-key.asc),
+fingerprint `07F76243BE07BA0BFA4DCFB6B89B767D44E8730F` (`AmazonLinuxKernel`). The key was
+taken from `keyserver.ubuntu.com`; we found no publication by Amazon that confirms it, so
+the pinned commit id and source digest remain what a build relies on.
+
+A new kernel always goes through a reviewed commit:
+
+```sh
+scripts/update-kernel-pins.sh "$WORK_DIR/pins.env"   # newest signed 6.18 tag
+cp "$WORK_DIR/pins.env" config/pins.env              # then review and commit
+```
 
 ## Build
 
 The host needs `podman`, subordinate user and group ids (`/etc/subuid`,
-`/etc/subgid`), `curl`, `git` and `python3`. Nothing runs under `sudo`: trees are
+`/etc/subgid`), `curl`, `git`, `gpg` and `python3`. Nothing runs under `sudo`: trees are
 unpacked and built inside a user namespace.
 
 ```sh
@@ -65,8 +77,8 @@ To boot downloaded release files instead, unpack the image with `zstd -d` and se
 ## Releases
 
 [`release.yml`](.github/workflows/release.yml) runs monthly and on demand. It moves the
-Ubuntu snapshot time and the 6.18 kernel tag to the newest ones, builds, tests, attests
-and publishes. It publishes only when the repository variable `RELEASES_ENABLED` is
+Ubuntu snapshot time to today, builds with the committed kernel pins, tests, attests and
+publishes, and warns when a newer kernel tag is waiting. It publishes only when the repository variable `RELEASES_ENABLED` is
 `true`. GitHub disables scheduled workflows of a public repository after 60 days without
 activity in it.
 

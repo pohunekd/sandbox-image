@@ -24,7 +24,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Move the Ubuntu snapshot and the kernel tag to today
+      # Only the snapshot moves by itself: a new kernel needs a reviewed commit.
+      - name: Move the Ubuntu snapshot to today
         run: |
           mkdir -p work
           scripts/update-pins.sh "$(date -u +%Y%m%dT000000Z)" work/pins.env
@@ -33,6 +34,26 @@ jobs:
           name: pins
           path: work/pins.env
           if-no-files-found: error
+
+  # Tells whether a newer kernel waits for a commit. Nothing depends on this job,
+  # so its failure shows in the run without holding back the rebuild.
+  kernel:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    env:
+      WORK_DIR: ${{ github.workspace }}/work
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compare the pinned kernel tag with the newest one
+        run: |
+          mkdir -p work
+          scripts/update-kernel-pins.sh work/pins.env
+          if ! cmp -s config/pins.env work/pins.env; then
+            echo "::warning::A newer kernel tag is available: run scripts/update-kernel-pins.sh and commit the pins."
+          fi
 
   build:
     needs: pins
@@ -65,6 +86,8 @@ jobs:
           pattern: image-*
           merge-multiple: true
           path: work/built
+      - name: The pins differ from the committed ones only in the snapshot
+        run: diff <(grep -v '^UBUNTU_SNAPSHOT=' config/pins.env) <(grep -v '^UBUNTU_SNAPSHOT=' work/pins/pins.env)
       - name: Manifest and checksums
         run: PINS_FILE="$WORK_DIR/pins/pins.env" scripts/manifest.sh work/built work/release
       - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
