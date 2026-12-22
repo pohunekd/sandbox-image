@@ -25,8 +25,8 @@ in_userns "$REPO_ROOT/scripts/chroot-run.sh" "$builder" \
   bash /scripts/rootfs-image.sh "$(snapshot_epoch)" "$ROOTFS_SIZE_MIB" "$ROOTFS_UUID" \
   "$ROOTFS_ZSTD_LEVEL" "$KERNEL_REPOSITORY" "$KERNEL_TAG" "$KERNEL_COMMIT"
 
-cp "$build/rootfs.ext4" "$OUT_DIR/rootfs-$arch.ext4"
-echo "$(stat -c %s "$build/rootfs.ext4") $(sha256sum "$build/rootfs.ext4" | cut -d' ' -f1)" \
+mv "$build/rootfs.ext4" "$OUT_DIR/rootfs-$arch.ext4"
+echo "$(stat -c %s "$OUT_DIR/rootfs-$arch.ext4") $(sha256sum "$OUT_DIR/rootfs-$arch.ext4" | cut -d' ' -f1)" \
   >"$OUT_DIR/rootfs-$arch.unpacked"
 cp "$build/rootfs.ext4.zst" "$OUT_DIR/rootfs-$arch.ext4.zst"
 cp "$build/packages.tsv" "$OUT_DIR/packages-$arch.tsv"

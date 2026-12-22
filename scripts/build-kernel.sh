@@ -62,6 +62,7 @@ in_userns "$REPO_ROOT/scripts/chroot-run.sh" "$builder" "$build:/build" -- /bin/
 cp "$build/kernel" "$OUT_DIR/kernel-$arch"
 cp "$build/obj/.config" "$OUT_DIR/kernel-config-$arch"
 cp "$build/release" "$OUT_DIR/kernel-release-$arch"
-cp "$build/src/COPYING" "$OUT_DIR/kernel-COPYING"
+# The trees take gigabytes that a CI runner needs for the root image. The logs stay.
+rm -rf "$build/src" "$build/obj"
 echo "built kernel-$arch $(cat "$build/release")"
 sha256sum "$OUT_DIR/kernel-$arch" "$OUT_DIR/kernel-config-$arch"

@@ -82,9 +82,12 @@ Run `gh attestation verify` for each file you use.
 
 ## Reproducibility
 
-The same commit with the same `pins.env` on the same processor architecture gives the
-same kernel and the same root image, byte for byte. A monthly release is built with its
-own `pins.env`, so put that file in place (`PINS_FILE=/path/to/pins.env`) to rebuild it.
+The same commit with the same `pins.env` is meant to give the same kernel and the same
+root image, byte for byte: both come out of a builder tree installed from the pinned
+snapshot, at fixed paths and with fixed times. Two builds on one x86_64 machine are
+identical. A kernel cross compiled on x86_64 is not the one built on arm64, because the
+compilers differ. A monthly release is built with its own `pins.env`, so put that file
+in place (`PINS_FILE=/path/to/pins.env`) to rebuild it.
 
 To compare, build twice into two directories and run `cmp` on the files in `out/`.
 
