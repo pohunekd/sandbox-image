@@ -1,0 +1,4 @@
+# Added on top of Firecracker's guest configuration.
+CONFIG_NF_TABLES_IPV6=y
+CONFIG_NFT_REDIR=y
+# CONFIG_VIRTUALIZATION is not set

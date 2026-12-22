@@ -1,0 +1,16 @@
+# Packages of the tree that compiles the kernel and writes the file system images.
+bc
+bison
+build-essential
+cpio
+e2fsprogs
+flex
+kmod
+libarchive13t64
+libelf-dev
+libssl-dev
+openssl
+python3
+shellcheck
+xz-utils
+zstd
