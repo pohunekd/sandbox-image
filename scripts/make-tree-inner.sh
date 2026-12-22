@@ -35,7 +35,9 @@ fi
     apt-get -qq -o APT::Sandbox::User=root -o Acquire::https::CAInfo=/root/ca.crt \
       -o Acquire::Retries=3 -o Dpkg::Use-Pty=0 -o APT::Install-Recommends=false "$@"
   }
-  apt update
+  # Without --error-on a timeout or a server error on one index is only a warning,
+  # and the tree would be built from the other indexes.
+  apt update --error-on=any
   { apt -y dist-upgrade && apt -y install "$@"; } >/root/apt.log 2>&1 || { tail -40 /root/apt.log; exit 1; }
   apt clean
 ' sh "$@"
