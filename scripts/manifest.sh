@@ -30,6 +30,8 @@ take() { # <file>
 for arch in x86_64 aarch64; do
   [ -s "$from/kernel-release-$arch" ] || die "the build output has no kernel-release-$arch"
   version=$(cat "$from/kernel-release-$arch")
+  # It becomes part of a file name.
+  [[ $version =~ ^6\.18\.[0-9]+$ ]] || die "unexpected kernel release in kernel-release-$arch"
   for spec in "kernel-$arch kernel" "kernel-config-$arch kernel-config" \
     "packages-$arch.tsv packages" "licences-$arch.tar.gz licences"; do
     read -r file kind <<<"$spec"
@@ -43,6 +45,16 @@ for arch in x86_64 aarch64; do
     "$(jq -cn --arg file "rootfs-$arch.ext4" --argjson size "$size" --arg sha256 "$sha" \
       '{unpacked: {file: $file, size: $size, sha256: $sha256}}')"
 done
+# The exact source of the released kernel travels with it.
+[ "$(cat "$from/kernel-release-x86_64")" = "$(cat "$from/kernel-release-aarch64")" ] ||
+  die "the two architectures were built from different kernels"
+"$REPO_ROOT/scripts/fetch-kernel.sh"
+source_tar=$DL_DIR/linux-$KERNEL_COMMIT.tar
+zstd -q -T1 "-$KERNEL_SOURCE_ZSTD_LEVEL" "$source_tar" -o "$to/linux-$version.tar.zst"
+add "linux-$version.tar.zst" kernel-source any "$version" \
+  "$(jq -cn --arg file "linux-$version.tar" --argjson size "$(stat -c %s "$source_tar")" \
+    --arg sha256 "$KERNEL_SOURCE_SHA256" '{unpacked: {file: $file, size: $size, sha256: $sha256}}')"
+
 cp "$PINS_FILE" "$to/pins.env"
 add pins.env pins any "$version"
 

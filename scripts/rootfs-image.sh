@@ -23,22 +23,23 @@ dpkg-query --admindir="$root/var/lib/dpkg" -W \
 # declare in the machine readable format.
 mkdir -p /build/licences/copyright
 mv /build/kernel-licences /build/licences/kernel
-printf 'package\tversion\tsource\tlicences\n' >/build/licences/licences.tsv
-while IFS=$'\t' read -r package version source _; do
+printf 'package\tversion\tsource\tsource_version\tlicences\n' >/build/licences/licences.tsv
+while IFS=$'\t' read -r package version source source_version; do
   name=${package%%:*}
   chroot "$root" cat "/usr/share/doc/$name/copyright" >"/build/licences/copyright/$name" ||
     { echo "error: package $name has no copyright file" >&2; exit 1; }
   declared=$(sed -n 's/^License:[[:space:]]*\(.\+\)$/\1/p' "/build/licences/copyright/$name" |
     sort -u | paste -sd';' -)
-  printf '%s\t%s\t%s\t%s\n' "$name" "$version" "$source" "${declared:-see the copyright file}" \
-    >>/build/licences/licences.tsv
+  printf '%s\t%s\t%s\t%s\t%s\n' "$name" "$version" "$source" "$source_version" \
+    "${declared:-see the copyright file}" >>/build/licences/licences.tsv
 done </build/packages.tsv
 cat >/build/licences/kernel/SOURCE <<EOF
 The guest kernel is licensed under GPL-2.0 with the Linux syscall note.
 Its exact source is commit $kernel_commit (tag $kernel_tag) of
 $kernel_repository
+The release that holds the kernel also holds that source as linux-<version>.tar.zst.
 The source of every Ubuntu package is in the archive at snapshot.ubuntu.com
-under the source package name and version listed in licences.tsv.
+under the names in the source and source_version columns of licences.tsv.
 EOF
 normalized_tar /build/licences /build/licences.tar --owner=0 --group=0
 gzip -n -9 -f /build/licences.tar
