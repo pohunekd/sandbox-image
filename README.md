@@ -21,8 +21,10 @@ and source version in the release's licence list.
 Upstream signs its annotated tags, not its commits. Every build verifies the signature of
 the pinned tag against [`config/kernel/signing-key.asc`](config/kernel/signing-key.asc),
 fingerprint `07F76243BE07BA0BFA4DCFB6B89B767D44E8730F` (`AmazonLinuxKernel`). The key was
-taken from `keyserver.ubuntu.com`; we found no publication by Amazon that confirms it, so
-the pinned commit id and source digest remain what a build relies on.
+taken from `keyserver.ubuntu.com`; we found no publication by Amazon that confirms it,
+and the tag signatures use SHA-1. The pinned commit id and source digest therefore
+remain what a build relies on. The signing subkey expires on 2027-09-14: tags signed by
+its successor are refused until `signing-key.asc` is updated by commit.
 
 A new kernel always goes through a reviewed commit:
 
@@ -96,8 +98,8 @@ Run `gh attestation verify` for each file you use.
 
 The same commit with the same `pins.env` is meant to give the same kernel and the same
 root image, byte for byte: both come out of a builder tree installed from the pinned
-snapshot, at fixed paths and with fixed times. Two builds on one x86_64 machine are
-identical. A kernel cross compiled on x86_64 is not the one built on arm64, because the
+snapshot, at fixed paths and with fixed times. On x86_64, a hosted runner and another
+machine produced identical files. A kernel cross compiled on x86_64 is not the one built on arm64, because the
 compilers differ. A monthly release is built with its own `pins.env`, so put that file
 in place (`PINS_FILE=/path/to/pins.env`) to rebuild it.
 
